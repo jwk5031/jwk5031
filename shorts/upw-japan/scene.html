@@ -14,7 +14,7 @@
 <body>
 <div id="stage"></div>
 <script>
-const W = 1080, H = 1920, DUR = 47;
+const W = 1080, H = 1920, DUR = 55;
 const INK = '#06222e';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -258,7 +258,7 @@ function sCost(t) {
     const gp = clamp((t - 31.6) / 0.3), sh = eo(prog(t, 32.3, 0.9));
     const w1 = 760, w2 = lerp(760, 760 * 435 / 655, sh);
     o += `<g opacity="${gp}">`;
-    o += txt('다음 회계연도 영업이익 전망', 540, 870, 54, { fill: DEEP, sw: 0 });
+    o += txt('영업이익 전망 (2027년 3월 결산)', 540, 870, 54, { fill: DEEP, sw: 0 });
     o += txt('기존', 80, 990, 46, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' });
     o += `<rect x="210" y="945" width="${w1}" height="90" rx="20" fill="#b9c7ce" stroke="${DEEP}" stroke-width="6"/>`;
     o += txt('655억 엔', 210 + w1 - 24, 992, 54, { fill: DEEP, sw: 0, anchor: 'end' });
@@ -316,22 +316,48 @@ function sChart(t) {
   o += disclaimer(1);
   return o;
 }
+function sOutlook(t) {
+  // 41 - 49 : upside points (company's own outlook / guidance)
+  const GREEN = '#0a8f5a';
+  let o = bg('#e6fbef', '#bdf0d4');
+  o += bubbles(t, '#ffffff', 14, 0.5);
+  o += txt('그래도', 540, 210, 100, { scale: back(prog(t, 41.1, 0.3)), fill: '#fff', stroke: DEEP });
+  o += txt('기대 포인트 3가지', 540, 350, 120, { scale: back(prog(t, 41.4, 0.35)), fill: HI, stroke: DEEP, rot: -2 });
+  const items = [
+    ['🏭', 'AI 반도체 공장 증설', '초순수 수요 ↑', '회사 전망: 일본·북미 대형 수주 기대', 43.6],
+    ['📈', '올해 매출 전망 4,550억 엔', '▲ 13%', '2027년 3월 결산 · 10월에 오히려 상향', 45.0],
+    ['💴', '배당 112엔 → 134엔', '▲ 20%', '회사 예상 배당', 46.2],
+  ];
+  items.forEach(([e, a, b, c, t0], i) => {
+    const p = back(prog(t, t0, 0.35));
+    const y = 620 + i * 270;
+    o += card(540, y, 940, 230, `
+      <circle cx="-370" cy="0" r="80" fill="#e6fbef" stroke="${DEEP}" stroke-width="6"/>
+      ${emoji(e, -370, 6, 90)}
+      ${txt(a, -260, -52, 54, { fill: DEEP, sw: 0, anchor: 'start' })}
+      ${txt(b, -260, 18, 66, { fill: GREEN, sw: 0, anchor: 'start' })}
+      ${txt(c, -260, 78, 36, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' })}`, p);
+  });
+  o += caption(t, 41.3, 48.95, [[['악재 뒤에 남은 '], ['기대 포인트', HI]]], 1560, 80);
+  o += disclaimer(1);
+  return o;
+}
 function sEnd(t) {
-  // 41 - 47
+  // 49 - 55
   let o = bg(DEEP, '#0c3a4d');
   o += bubbles(t, WATER, 14, 0.3);
-  o += emoji('🇰🇷', 540, 360, 170, { scale: back(prog(t, 41.1, 0.35)) });
-  o += txt('한국도 국산화 도전 중', 540, 560, 92, { scale: back(prog(t, 41.3, 0.35)), fill: '#fff', stroke: '#000' });
-  o += card(540, 760, 860, 170, `${txt('SK실트론 구미 · 국산 초순수 실증플랜트', 0, -28, 46, { fill: DEEP, sw: 0, font: 'DH' })}${txt('생산한 물을 실제 공정에 투입', 0, 38, 50, { fill: '#1d5fa8', sw: 0 })}`, back(prog(t, 41.7, 0.35)));
-  if (t > 42.9) {
-    const p = back(prog(t, 42.9, 0.35));
-    o += txt('투자는', 540, 1020, 110, { scale: p, fill: '#fff', stroke: '#000' });
-    o += txt('신중하게!', 540, 1160, 140, { scale: p, fill: HI, stroke: '#000' });
+  o += txt('체크할 점', 540, 300, 110, { scale: back(prog(t, 49.1, 0.35)), fill: '#fff', stroke: '#000' });
+  o += card(540, 500, 880, 150, `${txt('미국 공사 추가비용이 더 늘지', 0, 4, 58, { fill: PINK, sw: 0 })}`, back(prog(t, 49.5, 0.35)));
+  o += card(540, 680, 880, 150, `${txt('한국 등 초순수 국산화 속도', 0, 4, 58, { fill: DEEP, sw: 0 })}`, back(prog(t, 49.9, 0.35)));
+  if (t > 50.9) {
+    const p = back(prog(t, 50.9, 0.35));
+    o += txt('투자는', 540, 960, 110, { scale: p, fill: '#fff', stroke: '#000' });
+    o += txt('신중하게!', 540, 1100, 140, { scale: p, fill: HI, stroke: '#000' });
   }
-  if (t > 44.0) {
-    const p = back(prog(t, 44.0, 0.35));
-    o += txt('다음 편 궁금한 종목은?', 540, 1400, 80, { scale: p, fill: '#fff', stroke: '#000' });
-    o += txt('댓글로 알려주세요 👇', 540, 1520, 72, { scale: p, fill: WATER, stroke: '#000' });
+  if (t > 52.0) {
+    const p = back(prog(t, 52.0, 0.35));
+    o += txt('다음 편 궁금한 종목은?', 540, 1360, 80, { scale: p, fill: '#fff', stroke: '#000' });
+    o += txt('댓글로 알려주세요 👇', 540, 1480, 72, { scale: p, fill: WATER, stroke: '#000' });
   }
   o += `<rect x="190" y="1760" width="700" height="80" rx="40" fill="#000" opacity="0.5"/>`;
   o += txt('투자 권유 아님 · 정보 제공용 · 2026.12 기준', 540, 1800, 38, { fill: '#fff', sw: 0, font: 'DH' });
@@ -340,7 +366,7 @@ function sEnd(t) {
 
 const SCENES = [
   [0, 4, sHook], [4, 10, sWhat], [10, 17, sPatent], [17, 22, sFab],
-  [22, 29, sKurita], [29, 35, sCost], [35, 41, sChart], [41, 47.2, sEnd],
+  [22, 29, sKurita], [29, 35, sCost], [35, 41, sChart], [41, 49, sOutlook], [49, 55.2, sEnd],
 ];
 function render(t) {
   let out = '';

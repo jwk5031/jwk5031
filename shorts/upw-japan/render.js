@@ -1,7 +1,7 @@
 // Renders scene.html frame by frame and pipes into ffmpeg -> upw-japan.mp4
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
-const FPS = 30, DUR = 47;
+const FPS = 30, DUR = 55;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
