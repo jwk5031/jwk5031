@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쿠리타 공업 한눈에 보기</title>
+<meta name="claude:search" content="반도체 초순수(UPW) 시장을 쥔 일본 3사와 1위 기업 쿠리타 공업(栗田工業, 6370)을 한 장에 정리한 인포그래픽 페이지. 특허 점유율, 3사 매출 비교, 쿠리타 실적과 주가, 2026년 미국 공사 손실 이슈, 투자 체크포인트와 한국 국산화 동향을 막대그래프와 타임라인으로 보여준다. 기업 분석 리포트, 종목 요약 카드와 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f6fb);--soft:light-dark(#4a6873,#9cc3d1);--panel:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe6,#1d4d60);--pink:#ff2e7e;--water:light-dark(#7cc7e0,#3aa6cc);--deep:light-dark(#06222e,#e6f6fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(32px,5vw,52px)/1.1 'Noto Sans KR',sans-serif;margin:0 0 14px;letter-spacing:-0.02em}
+h2{font:700 clamp(24px,3vw,32px)/1.2 'Noto Sans KR',sans-serif;margin:0 0 8px;letter-spacing:-0.01em}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.num{font-family:'Space Grotesk','Noto Sans KR',sans-serif;font-weight:700}
+.sub{color:var(--soft);font-size:15px}
+small,.note{color:var(--soft);font-size:13px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero svg{width:100%;height:auto;max-height:520px;display:block}
+.lede{font-size:18px}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;margin-bottom:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:28px}
+.fig{background:var(--panel);padding:18px 18px 16px}
+.fig b{display:block;font:700 clamp(26px,3vw,34px)/1.1 'Space Grotesk','Noto Sans KR',sans-serif}
+.fig span{display:block;font-size:14px;color:var(--soft);margin-top:6px}
+.up{color:#0a8f5a}.dn{color:var(--pink)}
+:root[data-theme=dark] .up{color:#4fd69c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .up{color:#4fd69c}}
+.deep{background:var(--ink);color:var(--bg)}
+.deep .sub,.deep small,.deep .note{color:light-dark(#9cc3d1,#4a6873)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(20px,3vw,40px);margin-top:22px}
+.bars{display:grid;gap:12px;margin-top:12px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center}
+.bar .t{height:34px;border-radius:8px;background:var(--water);display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font:700 15px 'Space Grotesk','Noto Sans KR',sans-serif;color:#06222e;white-space:nowrap}
+.bar .t.hot{background:var(--pink);color:#fff}
+.bar .l{font-weight:700;font-size:15px}
+.deep .bar .t{background:light-dark(#7cc7e0,#2a7f9e)}
+.deep .bar .t.hot{background:var(--pink)}
+.profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card dt{font-size:13px;color:var(--soft)}
+.card dd{margin:0 0 10px;font-weight:700}
+.tl{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.tl .d{font:700 15px 'Space Grotesk','Noto Sans KR',sans-serif}
+.tl .hot .d,.tl .hot strong{color:var(--pink)}
+.price{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.track{position:relative;height:54px;margin:34px 6px 8px}
+.track .rail{position:absolute;left:0;right:0;top:24px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pink),var(--water))}
+.pin{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:13px;white-space:nowrap}
+.pin i{display:block;width:16px;height:16px;border-radius:50%;margin:19px auto 0;background:var(--ink);border:3px solid var(--panel)}
+.pin.lo i{background:var(--pink)}
+.pin em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-weight:700}
+.pin.a em{top:-26px}.pin.b em{top:40px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:20px}
+.pros ul{margin:8px 0 0;padding-left:20px}
+.pros li{margin-bottom:8px}
+.risk h3{color:var(--pink)}
+.src{font-size:14px}
+.src a{color:inherit}
+.src li{margin-bottom:6px;overflow-wrap:anywhere}
+.warn{border:2px solid var(--pink);border-radius:14px;padding:14px 16px;margin-top:18px;font-weight:500}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:360px}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <span class="tag">반도체 초순수 · 종목 한눈에 보기</span>
+      <h1>반도체 씻는 물, 특허 3분의 2는 일본 3사 손에 있다</h1>
+      <p class="lede">초순수(UPW)는 웨이퍼를 씻는 데 쓰는, 불순물을 극한까지 걸러낸 물입니다. 이 물을 만드는 설비의 특허와 설계는 쿠리타·오르가노·노무라 일본 3사가 쥐고 있고, 그중 1위는 <strong>쿠리타 공업(栗田工業, 도쿄증시 6370)</strong>입니다.</p>
+      <p class="sub">다만 '독점'은 설계·특허 이야기입니다. 공장 운영 시장은 프랑스 베올리아도 강하고, 시장점유율 추정치는 조사기관마다 크게 다릅니다.</p>
+    </div>
+    <svg viewBox="0 0 400 440" role="img" aria-label="물방울 그림: 초순수 특허 중 일본 3사 비중 66%">
+      <defs>
+        <clipPath id="drop"><path d="M200 18 C200 18 70 180 70 280 A130 130 0 0 0 330 280 C330 180 200 18 200 18 Z"/></clipPath>
+        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c98"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>
+        <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#bfe6f2" stop-opacity=".9"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="420" rx="120" ry="12" fill="var(--ink)" opacity=".12"/>
+      <g clip-path="url(#drop)">
+        <rect x="0" y="0" width="400" height="440" fill="url(#eg)"/>
+        <path d="M0 196 Q50 184 100 196 T200 196 T300 196 T400 196 V440 H0 Z" fill="url(#wg)"/>
+        <path d="M110 120 Q100 200 112 260" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <path d="M200 18 C200 18 70 180 70 280 A130 130 0 0 0 330 280 C330 180 200 18 200 18 Z" fill="none" stroke="var(--ink)" stroke-width="5"/>
+      <text x="200" y="300" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="74" fill="#fff">66%</text>
+      <text x="200" y="342" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="700" font-size="19" fill="#fff">일본 3사 특허 비중</text>
+      <text x="200" y="150" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="700" font-size="16" fill="#06222e">나머지 34%</text>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="figs">
+      <div class="fig"><b class="num">4,029억 엔</b><span>쿠리타 매출 (2026년 3월기, 계속사업) <span class="up">+3.6%</span></span></div>
+      <div class="fig"><b class="num">583억 엔</b><span>영업이익 (2026년 3월기) <span class="up">+16.8%</span></span></div>
+      <div class="fig"><b class="num">5,676엔</b><span>주가 (2026.12.8) · 시가총액 약 6,432억 엔</span></div>
+      <div class="fig"><b class="num dn">236억 엔</b><span>미국 반도체 공장 초순수 공사 추가비용 (2026.10 발표)</span></div>
+      <div class="fig"><b class="num">134엔</b><span>2027년 3월기 예상 배당 (직전 112엔)</span></div>
+    </div>
+    <p class="note" style="margin-top:10px">1엔은 약 9원입니다(대략치). 쿠리타의 회계연도는 4월에 시작해 3월에 끝납니다.</p>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="wrap">
+    <h2>일본 3사 중에서도 쿠리타가 특허·매출 모두 압도적 1위</h2>
+    <p class="sub">한 국내 기사가 집계한 초순수 특허 수와 2024년 기준 매출. 3사 특허를 합치면 전 세계의 66%입니다.</p>
+    <div class="cols">
+      <div>
+        <h3>초순수 관련 특허 (건)</h3>
+        <div class="bars" id="pat"></div>
+      </div>
+      <div>
+        <h3>2024년 매출 (억 엔)</h3>
+        <div class="bars" id="rev"></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">특허 비중은 기사에 따라 56%, 66%, 70% 이상으로 다르게 보도됩니다(집계 시점 차이). 세계 시장점유율 추정치도 쿠리타 12.5%(DataM)부터 약 22%(Global Growth Insights)까지 차이가 큽니다.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>쿠리타 공업은 이런 회사</h2>
+    <p class="sub">해군 보일러 기술로 시작해 반도체 공장의 '물 담당'이 된 70년 넘은 수처리 기업입니다.</p>
+    <div class="profile">
+      <dl class="card"><dt>회사명</dt><dd>쿠리타 공업 (栗田工業, Kurita Water Industries)</dd><dt>설립</dt><dd>1949년, 창업자 쿠리타 하루오(전 일본 해군)</dd><dt>본사</dt><dd>일본 도쿄 나카노</dd></dl>
+      <dl class="card"><dt>상장</dt><dd>도쿄증권거래소 프라임 · 종목코드 6370 (1961년 상장)</dd><dt>직원</dt><dd>약 8,000명 (그룹)</dd><dt>사업</dt><dd>수처리 약품 · 수처리 설비 · 유지보수 서비스</dd></dl>
+      <dl class="card"><dt>반도체와의 연결</dt><dd>초순수 제조 장치 설계·시공과 장기 운영 계약</dd><dt>전자산업 부문 수주</dt><dd>2,090억 엔 (2026년 3월기, +7.5%)</dd><dt>회사 전망</dt><dd>반도체 설비투자 확대로 일본·북미 대형 수처리 설비 수주 기대</dd></dl>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>2026년 주가: 미국 공사 손실로 하루 21% 급락</h2>
+    <p class="sub">미국 반도체 공장의 초순수 장치 공사에서 설계가 지연되고 일부 장비를 다시 만들게 되면서, 추가비용 예상치가 30억 엔에서 236억 엔으로 약 8배 늘었습니다.</p>
+    <div class="price">
+      <h3>2026년 주가 흐름 (엔)</h3>
+      <div class="track" aria-label="주가 범위: 연저점 4,647엔에서 연고점 9,919엔">
+        <div class="rail"></div>
+        <div class="pin lo a" style="left:0%"><em>4,647</em><i></i></div>
+        <div class="pin b" style="left:19%"><em>5,647 (10.30)</em><i></i></div>
+        <div class="pin a" style="left:19.6%"><em>5,676 (12.8)</em><i></i></div>
+        <div class="pin b" style="left:100%"><em>9,919</em><i></i></div>
+      </div>
+      <p class="note" style="margin-top:34px">왼쪽 끝은 연저점 4,647엔(11.2), 오른쪽 끝은 연고점 9,919엔(6.19). 현재 주가는 고점 대비 약 43% 낮습니다.</p>
+    </div>
+    <ol class="tl">
+      <li><span class="d">6.19</span><span><strong>연중 최고가 9,919엔</strong> · 반도체 투자 기대감</span></li>
+      <li><span class="d">5.14</span><span><strong>2026년 3월기 결산</strong> · 매출 4,029억 엔, 영업이익 583억 엔으로 매출·이익 모두 증가. 다만 순이익은 약 160억 엔으로 21% 감소</span></li>
+      <li class="hot"><span class="d">10.29</span><span><strong>실적 전망 하향</strong> · 미국 공사 추가비용 236억 엔. 2027년 3월기 영업이익 예상 655억 → 435억 엔 (매출 예상은 4,250억 → 4,550억 엔으로 상향)</span></li>
+      <li class="hot"><span class="d">10.30</span><span><strong>하한가</strong> · 하루 −20.99%, 5,647엔</span></li>
+      <li><span class="d">11.2</span><span><strong>연중 최저가 4,647엔</strong></span></li>
+      <li><span class="d">12.8</span><span><strong>5,676엔</strong> · 시가총액 약 6,432억 엔</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>투자 체크포인트</h2>
+    <div class="pros">
+      <div class="card"><h3>강점</h3><ul>
+        <li>세계 1위 수준의 초순수 특허와 설계 경험</li>
+        <li>공장을 지은 뒤에도 운영·유지보수로 꾸준히 버는 장기 계약 구조</li>
+        <li>AI 반도체 증설이 이어지면 대형 설비 수주가 늘어날 수 있음 (회사 전망)</li>
+        <li>배당 증가 계획: 112엔 → 134엔(예상)</li>
+      </ul></div>
+      <div class="card risk"><h3>리스크</h3><ul>
+        <li>미국 첫 대형 프로젝트에서 드러난 해외 공사 관리 문제. 추가비용이 더 늘어날 가능성</li>
+        <li>실적이 반도체 설비투자 사이클에 따라 크게 흔들림</li>
+        <li>한국 등 고객국의 국산화로 장기적으로 설계·시공 몫이 줄 수 있음</li>
+        <li>운영 시장에는 베올리아 같은 강한 경쟁자</li>
+      </ul></div>
+      <div class="card"><h3>한국 국산화 움직임</h3><ul>
+        <li>SK실트론 구미 2공장에 국산 기술 초순수 실증플랜트 구축 (2024), 생산한 초순수를 실제 공정에 투입</li>
+        <li>국산 초순수 수질이 일본을 바짝 추격하고, 유기물 항목은 앞선다는 보도 (2026.6)</li>
+        <li>국내 공장 초순수 설계는 그동안 쿠리타·노무라가 사실상 전부 맡아 왔음</li>
+      </ul></div>
+    </div>
+    <p class="warn">이 페이지는 공개 자료를 정리한 정보이며 투자 권유가 아닙니다. 주가와 실적 수치는 출처와 시점마다 다를 수 있으니, 투자하기 전에 회사 공시(TDnet)와 증권사 자료로 최신 값을 확인하세요.</p>
+  </div>
+</section>
+
+<section class="band deep">
+  <div class="wrap src">
+    <h2>출처</h2>
+    <ul>
+      <li><a href="https://www.hankyung.com/article/202505154812i">한국경제 마켓칼럼: 반도체 필수재 '초순수', 국산화 기업에 주목 (3사 2024년 매출)</a></li>
+      <li><a href="https://www.hkbs.co.kr/news/articleView.html?idxno=693265">환경일보: 필수재인 초순수는 '일본산'? (특허 200·69·73건, 66%)</a></li>
+      <li><a href="https://www.etnews.com/20251020000290">전자신문: 급성장하는 '초순수' 日·佛 장악 (2025.10)</a></li>
+      <li><a href="https://www.etnews.com/20240530000200">전자신문: SK실트론 초순수 실증플랜트 르포 (2024.5)</a></li>
+      <li><a href="https://www.etoday.co.kr/news/view/2593355">이투데이: 국산화 '반도체 생명수' 수질 日 턱밑 추격</a></li>
+      <li><a href="https://fs2.magicalir.net/tdnet/2026/6370/20260514534288.pdf">쿠리타 공업: 2026년 3월기 결산 (IFRS)</a></li>
+      <li><a href="https://www.nikkei.com/article/DGXZQOUB2978F0Z21C26A0000000/">니혼게이자이: 쿠리타 미국 공사손실 (2026.10)</a></li>
+      <li><a href="https://business.nikkei.com/atcl/gen/19/00304/111900280/">닛케이비즈니스: 쿠리타 미국 안건 236억 엔의 오산</a></li>
+      <li><a href="https://kabutan.jp/news/marketnews/?b=k202610290119">카부탄: 상반기 순이익 하향 수정 (2026.10.29)</a></li>
+      <li><a href="https://fund2.smbcnikko.co.jp/smbc_nikko_hp/market/main/index.aspx?F=stk_detail&KEY1=6370%2FT">SMBC닛코증권: 6370 시세 (2026.12.8 기준 주가·시가총액)</a></li>
+      <li><a href="https://finance.yahoo.co.jp/quote/6370.T/dividend">야후 파이낸스 재팬: 6370 배당</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Kurita_Water_Industries">Wikipedia: Kurita Water Industries (연혁)</a></li>
+      <li><a href="https://www.giiresearch.com/report/qyr1861356-ultra-pure-water-upw-semiconductor-manufacturing.html">QYResearch(GII): 반도체용 초순수 시장 순위</a></li>
+    </ul>
+    <p class="note">2026년 12월 13일에 정리했습니다.</p>
+  </div>
+</section>
+
+<script>
+{
+  const pat = [['쿠리타', 200, true], ['노무라', 73], ['오르가노', 69]];
+  const rev = [['쿠리타', 3848, true], ['오르가노', 1504], ['노무라', 960]];
+  const draw = (id, rows, unit) => {
+    const max = Math.max(...rows.map(r => r[1]));
+    document.getElementById(id).innerHTML = rows.map(([n, v, hot]) =>
+      `<div class="bar"><span class="l">${n}</span><div class="t${hot ? ' hot' : ''}" style="width:${Math.max(22, v / max * 100)}%">${v.toLocaleString('ko-KR')}${unit}</div></div>`).join('');
+  };
+  draw('pat', pat, '건');
+  draw('rev', rev, '');
+}
+</script>
+</body>
+</html>

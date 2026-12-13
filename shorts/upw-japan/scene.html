@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>반도체 초순수, 일본이 꽉 잡았다</title>
+<style>
+  @font-face { font-family: 'BH'; src: url('../joseon-delivery/fonts/BlackHanSans-Regular.ttf'); }
+  @font-face { font-family: 'DH'; src: url('../joseon-delivery/fonts/DoHyeon-Regular.ttf'); }
+  html, body { margin: 0; padding: 0; background: #000; }
+  #stage { width: 1080px; height: 1920px; overflow: hidden; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const W = 1080, H = 1920, DUR = 40;
+const INK = '#06222e';
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, d) => clamp((t - a) / d);
+const eo = p => 1 - Math.pow(1 - clamp(p), 3);
+const back = p => { p = clamp(p); const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const alpha = (t, a, b, f = 0.22) => clamp((t - a) / f) * clamp((b - t) / f);
+
+// seeded random for static textures
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const FIBERS = Array.from({ length: 140 }, () => {
+  const x = rnd() * W, y = rnd() * H, l = 20 + rnd() * 70, a = rnd() * Math.PI;
+  return `<line x1="${x}" y1="${y}" x2="${x + Math.cos(a) * l}" y2="${y + Math.sin(a) * l}" stroke="#c9b48a" stroke-width="${1 + rnd() * 1.5}" opacity="${0.25 + rnd() * 0.35}" stroke-linecap="round"/>`;
+}).join('');
+const STARS = Array.from({ length: 50 }, () => [rnd() * W, rnd() * 900, 1.5 + rnd() * 3]);
+
+// ---------- text helpers ----------
+function txt(s, x, y, size, o = {}) {
+  const { fill = '#fff', stroke = INK, sw = size * 0.16, font = 'BH', anchor = 'middle', scale = 1, op = 1, rot = 0 } = o;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})" opacity="${op}">
+    <text x="0" y="0" font-family="${font}, 'Noto Color Emoji'" font-size="${size}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"
+      stroke-linejoin="round" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="middle">${s}</text></g>`;
+}
+function emoji(e, x, y, size, o = {}) {
+  const { scale = 1, op = 1, rot = 0 } = o;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})" opacity="${op}"><text font-family="'Noto Color Emoji'" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${e}</text></g>`;
+}
+// caption: segments [[text, color], ...], pops in at t0, out at t1
+function caption(t, t0, t1, lines, y = 1420, size = 86) {
+  if (t < t0 || t > t1) return '';
+  const s = back(prog(t, t0, 0.28)) * (1 - 0.15 * prog(t, t1 - 0.15, 0.15));
+  const op = clamp((t1 - t) / 0.15);
+  let out = '';
+  lines.forEach((segs, i) => {
+    const spans = segs.map(([s2, c]) => `<tspan fill="${c || '#fff'}">${s2}</tspan>`).join('');
+    out += `<text x="0" y="${i * size * 1.22}" font-family="BH" font-size="${size}" stroke="${INK}" stroke-width="${size * 0.2}"
+      stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${spans}</text>`;
+  });
+  return `<g transform="translate(540 ${y}) scale(${s})" opacity="${op}">${out}</g>`;
+}
+
+
+// ---------- palette ----------
+const ICE = '#dff1f7', DEEP = '#06222e', PINK = '#ff2e7e', WATER = '#7cc7e0', HI = '#ffe14d';
+
+// ---------- shapes ----------
+function bg(c1 = ICE, c2 = '#bfe6f2') {
+  let o = `<defs><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#bgg)"/>`;
+  return o;
+}
+function bubbles(t, col = '#ffffff', n = 14, op = 0.5) {
+  let o = '';
+  for (let i = 0; i < n; i++) {
+    const p = ((t * (0.08 + (i % 5) * 0.02) + i / n) % 1);
+    const x = (i * 197) % W + Math.sin(t * 2 + i) * 20;
+    const y = H + 60 - p * (H + 120);
+    o += `<circle cx="${x}" cy="${y}" r="${8 + (i % 4) * 7}" fill="none" stroke="${col}" stroke-width="4" opacity="${op}"/>`;
+  }
+  return o;
+}
+function drop(x, y, s, fillTop = '#ffffff', fillBot = WATER, level = 1, id = 'd') {
+  const path = 'M0 -230 C0 -230 -160 -30 -160 90 A160 160 0 0 0 160 90 C160 -30 0 -230 0 -230 Z';
+  const ly = lerp(250, -230, level);
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <defs><clipPath id="${id}"><path d="${path}"/></clipPath>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fillTop}"/><stop offset="1" stop-color="${fillBot}"/></linearGradient></defs>
+    <ellipse cx="0" cy="270" rx="130" ry="16" fill="${DEEP}" opacity="0.15"/>
+    <g clip-path="url(#${id})"><rect x="-200" y="-250" width="400" height="520" fill="#f4fbfd"/>
+      <path d="M-200 ${ly} Q-100 ${ly - 16} 0 ${ly} T200 ${ly} V300 H-200 Z" fill="url(#${id}g)"/>
+      <path d="M-95 -40 Q-115 40 -95 120" stroke="#fff" stroke-width="18" fill="none" stroke-linecap="round" opacity="0.8"/></g>
+    <path d="${path}" fill="none" stroke="${DEEP}" stroke-width="9"/>
+  </g>`;
+}
+function wafer(x, y, r, rot = 0, shine = 0) {
+  let grid = '';
+  for (let i = -5; i <= 5; i++) {
+    grid += `<line x1="${i * r / 6}" y1="${-r}" x2="${i * r / 6}" y2="${r}" stroke="#8a6fd1" stroke-width="3" opacity="0.6"/>`;
+    grid += `<line x1="${-r}" y1="${i * r / 6}" x2="${r}" y2="${i * r / 6}" stroke="#8a6fd1" stroke-width="3" opacity="0.6"/>`;
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${rot})">
+    <defs><clipPath id="wc"><circle r="${r}"/></clipPath>
+    <linearGradient id="wfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d2f7"/><stop offset="0.5" stop-color="#9fd9ea"/><stop offset="1" stop-color="#f1c7e2"/></linearGradient></defs>
+    <circle r="${r + 14}" fill="#c6ccd4" stroke="${DEEP}" stroke-width="8"/>
+    <circle r="${r}" fill="url(#wfg)"/>
+    <g clip-path="url(#wc)">${grid}<rect x="${-r * 2 + shine * r * 4}" y="${-r}" width="${r * 0.5}" height="${r * 2}" fill="#fff" opacity="0.55" transform="rotate(25)"/></g>
+    <path d="M-40 ${r + 12} h80" stroke="${DEEP}" stroke-width="10"/>
+  </g>`;
+}
+function card(x, y, w, h, inner, s = 1, fill = '#ffffff') {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="${-w / 2 + 10}" y="${-h / 2 + 14}" width="${w}" height="${h}" rx="36" fill="${DEEP}" opacity="0.18"/>
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="36" fill="${fill}" stroke="${DEEP}" stroke-width="7"/>${inner}</g>`;
+}
+function disclaimer(op = 1) {
+  return `<g opacity="${op}"><rect x="290" y="1790" width="500" height="56" rx="28" fill="${DEEP}" opacity="0.75"/>
+    ${txt('투자 권유 아님 · 정보 제공용', 540, 1820, 34, { fill: '#fff', sw: 0, font: 'DH' })}</g>`;
+}
+
+// ---------- scenes ----------
+function sHook(t) {
+  let o = bg();
+  o += bubbles(t);
+  const p1 = back(prog(t, 0.05, 0.35)), p2 = back(prog(t, 0.5, 0.35)), p3 = back(prog(t, 1.0, 0.4));
+  o += txt('반도체 만드는 물', 540, 360, 120, { scale: p1, fill: '#fff', rot: -2 });
+  o += txt('일본이', 540, 545, 170, { scale: p2, fill: PINK, stroke: DEEP, rot: 2 });
+  o += txt('꽉 잡고 있다?', 540, 735, 150, { scale: p3, fill: '#fff', rot: -2 });
+  const dp = eo(prog(t, 0.6, 0.7));
+  const wob = 1 + Math.sin(t * 5) * 0.02;
+  o += drop(540, lerp(1900, 1260, dp), 1.25 * wob, '#ffffff', WATER, 0.55 + Math.sin(t * 2) * 0.03, 'hd');
+  if (t > 1.9) o += emoji('🇯🇵', 790, 1050 + Math.sin(t * 4) * 10, 150, { scale: back(prog(t, 1.9, 0.3)), rot: 12 });
+  o += txt('초순수', 540, 1330, 96, { scale: back(prog(t, 1.5, 0.3)), fill: DEEP, stroke: '#fff', sw: 14 });
+  return o;
+}
+function sWhat(t) {
+  // 4 - 10
+  let o = bg('#e8f6fb', '#cdebf4');
+  o += txt('초순수(UPW)란?', 540, 250, 110, { scale: back(prog(t, 4.1, 0.35)), fill: '#fff', rot: -2 });
+  // nozzle
+  o += `<g transform="translate(540 470)"><rect x="-70" y="-120" width="140" height="120" rx="20" fill="#9aa7b4" stroke="${DEEP}" stroke-width="8"/>
+    <path d="M-40 0 L40 0 L22 50 L-22 50 Z" fill="#7d8a97" stroke="${DEEP}" stroke-width="8" stroke-linejoin="round"/></g>`;
+  // droplets falling
+  for (let i = 0; i < 9; i++) {
+    const p = ((t * 1.3 + i / 9) % 1);
+    const x = 540 + Math.sin(i * 2.3) * 60, y = 540 + p * 520;
+    o += `<path transform="translate(${x} ${y}) scale(0.32)" d="M0 -60 C0 -60 -40 -10 -40 20 A40 40 0 0 0 40 20 C40 -10 0 -60 0 -60 Z" fill="${WATER}" stroke="${DEEP}" stroke-width="10" opacity="${1 - p * 0.3}"/>`;
+  }
+  o += wafer(540, 1130, 250, t * 40, ((t - 4) * 0.5) % 1);
+  // sparkle
+  if (t > 6) for (let i = 0; i < 5; i++) {
+    const a = i * 1.26 + t, r = 320 + Math.sin(t * 3 + i) * 20;
+    o += txt('✦', 540 + Math.cos(a) * r, 1130 + Math.sin(a) * r * 0.6, 60, { fill: '#fff', stroke: DEEP, sw: 6 });
+  }
+  if (t > 6.6) {
+    const p = back(prog(t, 6.6, 0.3));
+    o += card(540, 1540, 860, 150, `${txt('불순물 거의 0 · 웨이퍼 세정에 필수', 0, 4, 54, { fill: DEEP, sw: 0, font: 'BH' })}`, p);
+  }
+  o += caption(t, 4.3, 9.95, [[['반도체를 씻는']], [['세상에서 '], ['가장 깨끗한 물', HI]]], 1730, 76);
+  return o;
+}
+function sPatent(t) {
+  // 10 - 17
+  let o = bg(DEEP, '#0c3a4d');
+  o += bubbles(t, WATER, 12, 0.25);
+  o += txt('초순수 특허 수', 540, 230, 100, { scale: back(prog(t, 10.1, 0.35)), fill: '#fff', stroke: '#000' });
+  const rows = [['쿠리타', 200, PINK], ['노무라', 73, WATER], ['오르가노', 69, WATER]];
+  rows.forEach(([n, v, c], i) => {
+    const y = 470 + i * 220;
+    const ap = eo(prog(t, 10.6 + i * 0.5, 0.9));
+    const w = 420 * (v / 200) * ap;
+    o += `<g opacity="${clamp((t - 10.5 - i * 0.5) / 0.2)}">`;
+    o += txt(n, 80, y, 70, { fill: '#fff', sw: 0, anchor: 'start' });
+    o += `<rect x="370" y="${y - 55}" width="${Math.max(10, w)}" height="110" rx="22" fill="${c}" stroke="#000" stroke-width="6"/>`;
+    o += txt(`${Math.round(v * ap)}건`, 370 + Math.max(10, w) + 20, y + 4, 66, { fill: '#fff', sw: 0, anchor: 'start', font: 'BH' });
+    o += `</g>`;
+  });
+  if (t > 12.9) {
+    const p = back(prog(t, 12.9, 0.35));
+    o += `<g transform="translate(540 1220) rotate(-6) scale(${p})"><circle r="230" fill="${PINK}" stroke="#fff" stroke-width="14"/>
+      ${txt('66%', 0, -20, 170, { fill: '#fff', stroke: '#000', sw: 14 })}${txt('전 세계 특허', 0, 110, 56, { fill: '#fff', sw: 0 })}</g>`;
+    o += emoji('🇯🇵', 790, 1050, 120, { scale: p, rot: 14 });
+  }
+  o += caption(t, 10.3, 16.95, [[['일본 3사', HI], ['가']], [['특허의 '], ['3분의 2', HI], [' 보유']]], 1610, 86);
+  o += txt('출처: 환경일보 보도 집계', 540, 1830, 34, { fill: '#9cc3d1', sw: 0, font: 'DH' });
+  return o;
+}
+function sFab(t) {
+  // 17 - 22
+  let o = bg('#e8f6fb', '#bfe6f2');
+  o += `<rect x="0" y="1250" width="${W}" height="${H - 1250}" fill="#9fc9d6"/>`;
+  // fab building
+  o += `<g transform="translate(0 0)">
+    <rect x="120" y="640" width="600" height="620" fill="#ffffff" stroke="${DEEP}" stroke-width="9"/>
+    <path d="M120 640 L220 540 L820 540 L720 640 Z" fill="#e3edf1" stroke="${DEEP}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M720 640 L820 540 L820 1160 L720 1260 Z" fill="#c9dbe2" stroke="${DEEP}" stroke-width="9" stroke-linejoin="round"/>
+    ${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<rect x="${170 + c * 135}" y="${700 + r * 150}" width="95" height="90" rx="8" fill="#7cc7e0" stroke="${DEEP}" stroke-width="6"/>`).join('')).join('')}
+    ${txt('반도체 공장', 420, 1180, 64, { fill: DEEP, sw: 0 })}
+  </g>`;
+  // pipe from plant
+  const fl = (t * 300) % 120;
+  o += `<path d="M720 1120 H900 V460" fill="none" stroke="#9aa7b4" stroke-width="56" stroke-linejoin="round"/>
+    <path d="M720 1120 H900 V460" fill="none" stroke="${WATER}" stroke-width="22" stroke-dasharray="60 60" stroke-dashoffset="${fl}" stroke-linejoin="round"/>
+    <path d="M720 1120 H900 V460" fill="none" stroke="${DEEP}" stroke-width="6" opacity="0.4" stroke-linejoin="round"/>`;
+  o += drop(900, 360, 0.42, '#ffffff', WATER, 0.6, 'fd');
+  // blueprint stamp
+  if (t > 18.2) {
+    const p = back(prog(t, 18.2, 0.3));
+    o += `<g transform="translate(540 330) rotate(-5) scale(${p})"><rect x="-300" y="-110" width="560" height="220" rx="24" fill="#1d5fa8" stroke="#fff" stroke-width="8"/>
+      ${txt('설계도 📐', -20, -38, 60, { fill: '#fff', sw: 0 })}${txt('사실상 일본 몫', -20, 50, 72, { fill: HI, sw: 0 })}</g>`;
+  }
+  o += caption(t, 17.3, 21.95, [[['국내 반도체 공장도']], [['초순수 설계는 '], ['일본', PINK]]], 1530, 86);
+  return o;
+}
+function sKurita(t) {
+  // 22 - 28
+  let o = bg(ICE, '#bfe6f2');
+  o += bubbles(t);
+  o += `<g transform="translate(540 300) scale(${back(prog(t, 22.1, 0.35))})"><path d="M-130 -60 L-70 10 L0 -80 L70 10 L130 -60 L110 70 L-110 70 Z" fill="${HI}" stroke="${DEEP}" stroke-width="9" stroke-linejoin="round"/>
+    ${txt('1위', 0, 30, 60, { fill: DEEP, sw: 0 })}</g>`;
+  o += txt('쿠리타 공업', 540, 500, 140, { scale: back(prog(t, 22.4, 0.35)), fill: '#fff', rot: -2 });
+  o += txt('栗田工業 · Kurita', 540, 625, 56, { op: clamp((t - 22.7) / 0.3), fill: DEEP, sw: 0, font: 'DH' });
+  const facts = [['설립', '1949년'], ['상장', '도쿄증시 6370'], ['직원', '약 8,000명']];
+  facts.forEach(([k, v], i) => {
+    const p = back(prog(t, 23.0 + i * 0.3, 0.3));
+    o += card(540, 790 + i * 160, 820, 130, `${txt(k, -360, 4, 54, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' })}${txt(v, 360, 4, 62, { fill: DEEP, sw: 0, anchor: 'end' })}`, p);
+  });
+  const cp = eo(prog(t, 24.3, 1.3));
+  const rev = Math.round(4029 * cp).toLocaleString('ko-KR');
+  if (t > 24.2) o += card(540, 1330, 820, 230, `${txt('한 해 매출 (2026.3월기)', 0, -55, 50, { fill: '#5b7f8c', sw: 0, font: 'DH' })}${txt(`${rev}억 엔`, 0, 40, 110, { fill: PINK, stroke: DEEP, sw: 10 })}`, back(prog(t, 24.2, 0.3)), '#ffffff');
+  o += caption(t, 22.3, 27.95, [[['초순수 '], ['1위', HI], [' 기업']]], 1600, 84);
+  o += disclaimer(clamp((t - 22.3) / 0.3));
+  return o;
+}
+function sCrash(t) {
+  // 28 - 34
+  let o = bg('#fff1f5', '#ffd6e3');
+  const x0 = 110, x1 = 970, yb = 1150;
+  // chart: price path (stylized from 2026 data: up to 9,919 in June, crash in Oct)
+  // only real reported prices, x = position in year: 6/19 high, 10/29 close (derived from -20.99%), 10/30, 11/2 low, 12/8
+  const pts = [[0, 9919], [0.6, 7147], [0.62, 5647], [0.68, 4647], [1, 5676]];
+  const mapY = v => yb - (v - 4000) / 6500 * 620 + 40;
+  const reveal = clamp((t - 28.4) / 3.0);
+  let d = '', last = null;
+  for (let i = 0; i < pts.length; i++) {
+    const [px, v] = pts[i];
+    if (px > reveal) {
+      if (i > 0) { const [qx, qv] = pts[i - 1]; const f = (reveal - qx) / (px - qx); const vx = lerp(qx, px, f), vv = lerp(qv, v, f); d += ` L${lerp(x0, x1, vx)} ${mapY(vv)}`; last = [lerp(x0, x1, vx), mapY(vv)]; }
+      break;
+    }
+    d += (i ? ' L' : 'M') + `${lerp(x0, x1, px)} ${mapY(v)}`; last = [lerp(x0, x1, px), mapY(v)];
+  }
+  o += card(540, 850, 960, 820, '', 1, '#ffffff');
+  o += txt('쿠리타 주가 · 2026년', 540, 520, 56, { fill: DEEP, sw: 0 });
+  for (let g = 0; g < 4; g++) o += `<line x1="${x0}" y1="${yb - g * 180}" x2="${x1}" y2="${yb - g * 180}" stroke="#e6d6dc" stroke-width="4"/>`;
+  o += `<path d="${d}" fill="none" stroke="${reveal > 0.8 ? PINK : '#1d5fa8'}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (last) o += `<circle cx="${last[0]}" cy="${last[1]}" r="18" fill="${reveal > 0.8 ? PINK : '#1d5fa8'}" stroke="#fff" stroke-width="6"/>`;
+  o += txt('6월 고점 → 12월 · 실제 주요 가격만 연결', 540, 1210, 34, { fill: '#8a6f7a', sw: 0, font: 'DH' });
+  if (t > 28.4) o += txt('고점 9,919엔', lerp(x0, x1, 0.0) + 150, mapY(9919) - 50, 44, { fill: DEEP, sw: 0, op: clamp((t - 28.4) / 0.3) });
+  const crash = t > 30.85;
+  if (crash) {
+    const shake = t < 31.4 ? Math.sin(t * 80) * 12 : 0;
+    o += `<g transform="translate(${shake} 0)">`;
+    o += txt('하루 −21%', 360, 1000, 100, { scale: back(prog(t, 30.85, 0.3)), fill: PINK, stroke: '#fff', sw: 16, rot: -6 });
+    o += txt('하한가', 360, 1115, 70, { scale: back(prog(t, 31.0, 0.3)), fill: '#fff', stroke: PINK, sw: 14, rot: -6 });
+    o += `</g>`;
+  }
+  if (t > 31.6) {
+    const p = back(prog(t, 31.6, 0.3));
+    o += card(540, 1400, 880, 180, `${txt('미국 공장 초순수 공사', 0, -40, 50, { fill: '#5b7f8c', sw: 0, font: 'DH' })}${txt('추가비용 236억 엔', 0, 38, 76, { fill: PINK, sw: 0 })}`, p);
+  }
+  o += txt('그런데…', 540, 250, 120, { scale: back(prog(t, 28.1, 0.3)), fill: '#fff', stroke: DEEP });
+  o += caption(t, 28.3, 33.95, [[['미국 공사 손실에 '], ['주가 급락', PINK]]], 1640, 80);
+  o += disclaimer(1);
+  return o;
+}
+function sEnd(t) {
+  // 34 - 40
+  let o = bg(DEEP, '#0c3a4d');
+  o += bubbles(t, WATER, 14, 0.3);
+  o += emoji('🇰🇷', 540, 360, 170, { scale: back(prog(t, 34.1, 0.35)) });
+  o += txt('한국도 국산화 도전 중', 540, 560, 92, { scale: back(prog(t, 34.3, 0.35)), fill: '#fff', stroke: '#000' });
+  o += card(540, 760, 860, 170, `${txt('SK실트론 구미 · 국산 초순수 실증플랜트', 0, -28, 46, { fill: DEEP, sw: 0, font: 'DH' })}${txt('생산한 물을 실제 공정에 투입', 0, 38, 50, { fill: '#1d5fa8', sw: 0 })}`, back(prog(t, 34.7, 0.35)));
+  if (t > 35.9) {
+    const p = back(prog(t, 35.9, 0.35));
+    o += txt('투자는', 540, 1020, 110, { scale: p, fill: '#fff', stroke: '#000' });
+    o += txt('신중하게!', 540, 1160, 140, { scale: p, fill: HI, stroke: '#000' });
+  }
+  if (t > 37.0) {
+    const p = back(prog(t, 37.0, 0.35));
+    o += txt('다음 편 궁금한 종목은?', 540, 1400, 80, { scale: p, fill: '#fff', stroke: '#000' });
+    o += txt('댓글로 알려주세요 👇', 540, 1520, 72, { scale: p, fill: WATER, stroke: '#000' });
+  }
+  o += `<rect x="190" y="1760" width="700" height="80" rx="40" fill="#000" opacity="0.5"/>`;
+  o += txt('투자 권유 아님 · 정보 제공용 · 2026.12 기준', 540, 1800, 38, { fill: '#fff', sw: 0, font: 'DH' });
+  return o;
+}
+
+const SCENES = [
+  [0, 4, sHook], [4, 10, sWhat], [10, 17, sPatent], [17, 22, sFab],
+  [22, 28, sKurita], [28, 34, sCrash], [34, 40.2, sEnd],
+];
+function render(t) {
+  let out = '';
+  for (const [a, b, fn] of SCENES) {
+    const al = a === 0 ? clamp((b - t) / 0.18) : alpha(t, a, b, 0.18);
+    if (al <= 0) continue;
+    out += `<g opacity="${al}">${fn(t)}</g>`;
+  }
+  for (const [a] of SCENES.slice(1)) {
+    const d = Math.abs(t - a);
+    if (d < 0.12) out += `<rect width="${W}" height="${H}" fill="#fff" opacity="${(1 - d / 0.12) * 0.5}"/>`;
+  }
+  document.getElementById('stage').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+window.render = render;
+const q = new URLSearchParams(location.search);
+render(parseFloat(q.get('t') || '0'));
+</script>
+</body>
+</html>
