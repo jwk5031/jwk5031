@@ -2,7 +2,7 @@
 import numpy as np, wave
 
 SR = 44100
-DUR = 40.0
+DUR = 47.0
 N = int(SR * DUR)
 mix = np.zeros(N)
 rng = np.random.default_rng(3)
@@ -73,7 +73,7 @@ while t < DUR:
     t += beat / 2; k += 1
 # duck music during 18.2-22 (tension) and 24.2-26 (freeze)
 g = np.ones(N); tt = np.arange(N) / SR
-g[(tt > 30.8) & (tt < 32.5)] = 0.4
+g[(tt > 36.3) & (tt < 37.5)] = 0.5
 g *= np.clip((DUR - tt) / 1.2, 0, 1)  # fade out
 music *= g
 mix += music * 0.6
@@ -115,21 +115,24 @@ def thump():
     return boom()[: int(SR * 0.4)] * 1.2
 
 for tt_ in [0.05, 0.5, 1.0, 1.5, 1.9]: add(pop(), tt_, 0.5)
-for tt_ in [4.0, 10.0, 17.0, 22.0, 28.0, 34.0]: add(whoosh(), tt_ - 0.15, 0.5)
+for tt_ in [4.0, 10.0, 17.0, 22.0, 29.0, 35.0, 41.0]: add(whoosh(), tt_ - 0.15, 0.5)
 for i in range(10): add(tap(), 4.5 + i * 0.5, 0.25)
 add(sparkle(), 6.0, 0.4); add(pop(), 6.6, 0.4)
 for tt_ in [10.6, 11.1, 11.6]: add(pop(), tt_, 0.4)
 add(boom(), 12.9, 0.7); add(ding(), 12.95, 0.3)
 add(pop(), 18.2, 0.45)
-for tt_ in [22.1, 22.4, 23.0, 23.3, 23.6, 24.2]: add(pop(), tt_, 0.4)
-add(ding(), 25.6, 0.35)
-add(pop(), 28.1, 0.4)
-add(boom(), 30.85, 0.9); add(sad(), 31.0, 0.3)
-add(pop(), 31.6, 0.4)
-for tt_ in [34.1, 34.3, 34.7, 35.9, 37.0]: add(pop(), tt_, 0.45)
+for tt_ in [22.1, 22.3, 23.2, 23.7, 24.2]: add(pop(), tt_, 0.4)
+add(ding(), 25.2, 0.3)
+add(pop(), 29.1, 0.4); add(pop(), 29.5, 0.4)
+add(boom(), 31.0, 0.7)
+add(pop(), 31.6, 0.35); add(sad(), 32.4, 0.25)
+add(pop(), 35.1, 0.4)
+add(boom(), 36.4, 0.8)
+for tt_ in [38.0, 38.3, 38.6]: add(pop(), tt_, 0.4)
+for tt_ in [41.1, 41.3, 41.7, 42.9, 44.0]: add(pop(), tt_, 0.45)
 # ---- narration (voice/NN.wav, 44.1kHz mono) with music ducking ----
 import os
-VOICE = [('01', 0.3), ('02', 4.4), ('03', 10.4), ('04', 17.35), ('05', 22.35), ('06', 28.35), ('07', 34.4)]
+VOICE = [('01', 0.35), ('02', 4.4), ('03', 10.4), ('04', 17.35), ('05', 22.4), ('06', 29.3), ('07', 35.3), ('08', 41.3)]
 voice = np.zeros(N)
 for key, start in VOICE:
     f = os.path.join('voice', key + '.wav')

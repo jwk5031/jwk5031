@@ -14,7 +14,7 @@
 <body>
 <div id="stage"></div>
 <script>
-const W = 1080, H = 1920, DUR = 40;
+const W = 1080, H = 1920, DUR = 47;
 const INK = '#06222e';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -208,82 +208,128 @@ function sFab(t) {
   o += caption(t, 17.3, 21.95, [[['국내 반도체 공장도']], [['초순수 설계는 '], ['일본', PINK]]], 1530, 86);
   return o;
 }
+function statRow(y, label, value, delta, up, t0, t, color = DEEP) {
+  const p = back(prog(t, t0, 0.3));
+  const dcol = up ? '#0a8f5a' : PINK;
+  return card(540, y, 900, 170, `
+    ${txt(label, -410, -36, 46, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' })}
+    ${txt(value, -410, 34, 80, { fill: color, sw: 0, anchor: 'start' })}
+    <rect x="170" y="-44" width="230" height="88" rx="44" fill="${dcol}"/>
+    ${txt(delta, 285, 4, 56, { fill: '#fff', sw: 0 })}`, p);
+}
 function sKurita(t) {
-  // 22 - 28
+  // 22 - 29 : earnings
   let o = bg(ICE, '#bfe6f2');
   o += bubbles(t);
-  o += `<g transform="translate(540 300) scale(${back(prog(t, 22.1, 0.35))})"><path d="M-130 -60 L-70 10 L0 -80 L70 10 L130 -60 L110 70 L-110 70 Z" fill="${HI}" stroke="${DEEP}" stroke-width="9" stroke-linejoin="round"/>
-    ${txt('1위', 0, 30, 60, { fill: DEEP, sw: 0 })}</g>`;
-  o += txt('쿠리타 공업', 540, 500, 140, { scale: back(prog(t, 22.4, 0.35)), fill: '#fff', rot: -2 });
-  o += txt('栗田工業 · Kurita', 540, 625, 56, { op: clamp((t - 22.7) / 0.3), fill: DEEP, sw: 0, font: 'DH' });
-  const facts = [['설립', '1949년'], ['상장', '도쿄증시 6370'], ['직원', '약 8,000명']];
-  facts.forEach(([k, v], i) => {
-    const p = back(prog(t, 23.0 + i * 0.3, 0.3));
-    o += card(540, 790 + i * 160, 820, 130, `${txt(k, -360, 4, 54, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' })}${txt(v, 360, 4, 62, { fill: DEEP, sw: 0, anchor: 'end' })}`, p);
-  });
-  const cp = eo(prog(t, 24.3, 1.3));
-  const rev = Math.round(4029 * cp).toLocaleString('ko-KR');
-  if (t > 24.2) o += card(540, 1330, 820, 230, `${txt('한 해 매출 (2026.3월기)', 0, -55, 50, { fill: '#5b7f8c', sw: 0, font: 'DH' })}${txt(`${rev}억 엔`, 0, 40, 110, { fill: PINK, stroke: DEEP, sw: 10 })}`, back(prog(t, 24.2, 0.3)), '#ffffff');
-  o += caption(t, 22.3, 27.95, [[['초순수 '], ['1위', HI], [' 기업']]], 1600, 84);
+  o += `<g transform="translate(540 205) scale(${back(prog(t, 22.1, 0.35))})"><path d="M-110 -50 L-60 8 L0 -66 L60 8 L110 -50 L94 58 L-94 58 Z" fill="${HI}" stroke="${DEEP}" stroke-width="9" stroke-linejoin="round"/>
+    ${txt('1위', 0, 26, 50, { fill: DEEP, sw: 0 })}</g>`;
+  o += txt('쿠리타 공업', 540, 380, 130, { scale: back(prog(t, 22.3, 0.35)), fill: '#fff', rot: -2 });
+  o += txt('栗田工業 · 1949년 설립 · 도쿄증시 6370', 540, 500, 46, { op: clamp((t - 22.6) / 0.3), fill: DEEP, sw: 0, font: 'DH' });
+  o += `<g opacity="${clamp((t - 22.9) / 0.3)}"><rect x="240" y="565" width="600" height="80" rx="40" fill="${DEEP}"/>
+    ${txt('실적 · 2026년 3월 결산', 540, 607, 46, { fill: '#fff', sw: 0 })}</g>`;
+  const c = k => eo(prog(t, 23.2 + k * 0.5, 1.0));
+  const n = (v, k) => Math.round(v * c(k)).toLocaleString('ko-KR');
+  o += statRow(780, '매출', `${n(4029, 0)}억 엔`, '▲ 3.6%', true, 23.2, t);
+  o += statRow(980, '영업이익', `${n(583, 1)}억 엔`, '▲ 16.8%', true, 23.7, t);
+  o += statRow(1180, '순이익', `약 ${n(160, 2)}억 엔`, '▼ 21%', false, 24.2, t);
+  if (t > 25.6) o += txt('1엔 ≈ 9원 · 4,029억 엔 ≈ 약 3.6조 원', 540, 1340, 44, { op: clamp((t - 25.6) / 0.3), fill: DEEP, sw: 0, font: 'DH' });
+  o += caption(t, 22.3, 28.95, [[['매출·영업이익 '], ['모두 성장', HI]]], 1580, 84);
   o += disclaimer(clamp((t - 22.3) / 0.3));
   return o;
 }
-function sCrash(t) {
-  // 28 - 34
+function sCost(t) {
+  // 29 - 35 : US project loss -> guidance cut
   let o = bg('#fff1f5', '#ffd6e3');
-  const x0 = 110, x1 = 970, yb = 1150;
-  // chart: price path (stylized from 2026 data: up to 9,919 in June, crash in Oct)
-  // only real reported prices, x = position in year: 6/19 high, 10/29 close (derived from -20.99%), 10/30, 11/2 low, 12/8
-  const pts = [[0, 9919], [0.6, 7147], [0.62, 5647], [0.68, 4647], [1, 5676]];
-  const mapY = v => yb - (v - 4000) / 6500 * 620 + 40;
-  const reveal = clamp((t - 28.4) / 3.0);
-  let d = '', last = null;
+  o += txt('그런데…', 540, 200, 120, { scale: back(prog(t, 29.1, 0.3)), fill: '#fff', stroke: DEEP });
+  o += txt('2026년 10월 29일 발표', 540, 320, 50, { op: clamp((t - 29.3) / 0.3), fill: DEEP, sw: 0, font: 'DH' });
+  // cost card
+  const cp = back(prog(t, 29.5, 0.35));
+  const grow = eo(prog(t, 30.0, 1.0));
+  const cost = Math.round(lerp(30, 236, grow));
+  o += card(540, 560, 920, 340, `
+    ${txt('미국 반도체 공장 초순수 공사 · 추가비용', 0, -110, 48, { fill: '#5b7f8c', sw: 0, font: 'DH' })}
+    ${txt('30억 엔', -270, 10, 70, { fill: '#8a9aa3', sw: 0 })}
+    ${txt('→', -90, 10, 80, { fill: DEEP, sw: 0 })}
+    ${txt(`${cost}억 엔`, 180, 10, 110, { fill: PINK, stroke: DEEP, sw: 8 })}
+    ${txt('1분기 예상 → 10월 재산정', 0, 110, 40, { fill: '#8a9aa3', sw: 0, font: 'DH' })}`, cp);
+  if (t > 31.0) o += `<g transform="translate(930 730) rotate(12) scale(${back(prog(t, 31.0, 0.3))})"><circle r="95" fill="${PINK}" stroke="#fff" stroke-width="10"/>${txt('약 8배', 0, 4, 54, { fill: '#fff', sw: 0 })}</g>`;
+  // guidance bars
+  if (t > 31.6) {
+    const gp = clamp((t - 31.6) / 0.3), sh = eo(prog(t, 32.3, 0.9));
+    const w1 = 760, w2 = lerp(760, 760 * 435 / 655, sh);
+    o += `<g opacity="${gp}">`;
+    o += txt('다음 회계연도 영업이익 전망', 540, 870, 54, { fill: DEEP, sw: 0 });
+    o += txt('기존', 80, 990, 46, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' });
+    o += `<rect x="210" y="945" width="${w1}" height="90" rx="20" fill="#b9c7ce" stroke="${DEEP}" stroke-width="6"/>`;
+    o += txt('655억 엔', 210 + w1 - 24, 992, 54, { fill: DEEP, sw: 0, anchor: 'end' });
+    o += txt('수정', 80, 1130, 46, { fill: '#5b7f8c', sw: 0, anchor: 'start', font: 'DH' });
+    o += `<rect x="210" y="1085" width="${w2}" height="90" rx="20" fill="${PINK}" stroke="${DEEP}" stroke-width="6"/>`;
+    o += txt(`${Math.round(lerp(655, 435, sh))}억 엔`, 210 + w2 - 24, 1132, 54, { fill: '#fff', sw: 0, anchor: 'end' });
+    if (sh > 0.95) o += txt('−34%', 870, 1132, 70, { fill: PINK, stroke: '#fff', sw: 12, scale: back(prog(t, 33.2, 0.3)) });
+    o += `</g>`;
+  }
+  o += caption(t, 29.3, 34.95, [[['미국 공사 손실 → '], ['이익 전망 하향', PINK]]], 1600, 80);
+  o += disclaimer(1);
+  return o;
+}
+function sChart(t) {
+  // 35 - 41 : stock price, real reported points only
+  let o = bg('#fff1f5', '#ffd6e3');
+  o += txt('쿠리타 주가 · 2026년 (엔)', 540, 200, 70, { scale: back(prog(t, 35.1, 0.3)), fill: '#fff', stroke: DEEP, sw: 12 });
+  const x0 = 150, x1 = 930, yb = 980;
+  const pts = [[0, 9919, '9,919', '6.19 고점', 0, -85], [0.6, 7147, '', '', 0, 0], [0.62, 5647, '5,647', '10.30 하한가', -170, 0], [0.68, 4647, '4,647', '11.2 저점', 30, 80], [1, 5676, '5,676', '12.8 현재', 0, -85]];
+  const mapY = v => yb - (v - 4000) / 6500 * 560;
+  const reveal = clamp((t - 35.4) / 2.6);
+  o += card(540, 720, 980, 760, '', 1, '#ffffff');
+  for (let g = 0; g < 4; g++) o += `<line x1="${x0}" y1="${yb - g * 160}" x2="${x1}" y2="${yb - g * 160}" stroke="#eee1e6" stroke-width="4"/>`;
+  let d = '';
   for (let i = 0; i < pts.length; i++) {
     const [px, v] = pts[i];
     if (px > reveal) {
-      if (i > 0) { const [qx, qv] = pts[i - 1]; const f = (reveal - qx) / (px - qx); const vx = lerp(qx, px, f), vv = lerp(qv, v, f); d += ` L${lerp(x0, x1, vx)} ${mapY(vv)}`; last = [lerp(x0, x1, vx), mapY(vv)]; }
+      if (i > 0) { const [qx, qv] = pts[i - 1]; const f = (reveal - qx) / (px - qx); d += ` L${lerp(x0, x1, lerp(qx, px, f))} ${mapY(lerp(qv, v, f))}`; }
       break;
     }
-    d += (i ? ' L' : 'M') + `${lerp(x0, x1, px)} ${mapY(v)}`; last = [lerp(x0, x1, px), mapY(v)];
+    d += (i ? ' L' : 'M') + `${lerp(x0, x1, px)} ${mapY(v)}`;
   }
-  o += card(540, 850, 960, 820, '', 1, '#ffffff');
-  o += txt('쿠리타 주가 · 2026년', 540, 520, 56, { fill: DEEP, sw: 0 });
-  for (let g = 0; g < 4; g++) o += `<line x1="${x0}" y1="${yb - g * 180}" x2="${x1}" y2="${yb - g * 180}" stroke="#e6d6dc" stroke-width="4"/>`;
-  o += `<path d="${d}" fill="none" stroke="${reveal > 0.8 ? PINK : '#1d5fa8'}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
-  if (last) o += `<circle cx="${last[0]}" cy="${last[1]}" r="18" fill="${reveal > 0.8 ? PINK : '#1d5fa8'}" stroke="#fff" stroke-width="6"/>`;
-  o += txt('6월 고점 → 12월 · 실제 주요 가격만 연결', 540, 1210, 34, { fill: '#8a6f7a', sw: 0, font: 'DH' });
-  if (t > 28.4) o += txt('고점 9,919엔', lerp(x0, x1, 0.0) + 150, mapY(9919) - 50, 44, { fill: DEEP, sw: 0, op: clamp((t - 28.4) / 0.3) });
-  const crash = t > 30.85;
-  if (crash) {
-    const shake = t < 31.4 ? Math.sin(t * 80) * 12 : 0;
-    o += `<g transform="translate(${shake} 0)">`;
-    o += txt('하루 −21%', 360, 1000, 100, { scale: back(prog(t, 30.85, 0.3)), fill: PINK, stroke: '#fff', sw: 16, rot: -6 });
-    o += txt('하한가', 360, 1115, 70, { scale: back(prog(t, 31.0, 0.3)), fill: '#fff', stroke: PINK, sw: 14, rot: -6 });
-    o += `</g>`;
+  o += `<path d="${d}" fill="none" stroke="${PINK}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(([px, v, lab, sub, dx, dy]) => {
+    if (!lab || px > reveal + 0.001) return;
+    const x = lerp(x0, x1, px), y = mapY(v);
+    o += `<circle cx="${x}" cy="${y}" r="16" fill="${PINK}" stroke="#fff" stroke-width="6"/>`;
+    const lx = clamp(x + dx, 240, 840), ly = y + dy;
+    o += txt(lab, lx, ly - 10, 58, { fill: DEEP, sw: 0 });
+    o += txt(sub, lx, ly + 42, 38, { fill: '#8a6f7a', sw: 0, font: 'DH' });
+  });
+  o += txt('보도된 주요 가격만 연결', 540, 285, 36, { fill: '#8a6f7a', sw: 0, font: 'DH' });
+  if (t > 36.4 && t < 41) {
+    const p = back(prog(t, 36.4, 0.3));
+    o += `<g transform="translate(760 520) rotate(-8) scale(${p})"><rect x="-150" y="-60" width="300" height="120" rx="24" fill="${PINK}" stroke="#fff" stroke-width="8"/>${txt('하루 −21%', 0, 4, 58, { fill: '#fff', sw: 0 })}</g>`;
   }
-  if (t > 31.6) {
-    const p = back(prog(t, 31.6, 0.3));
-    o += card(540, 1400, 880, 180, `${txt('미국 공장 초순수 공사', 0, -40, 50, { fill: '#5b7f8c', sw: 0, font: 'DH' })}${txt('추가비용 236억 엔', 0, 38, 76, { fill: PINK, sw: 0 })}`, p);
-  }
-  o += txt('그런데…', 540, 250, 120, { scale: back(prog(t, 28.1, 0.3)), fill: '#fff', stroke: DEEP });
-  o += caption(t, 28.3, 33.95, [[['미국 공사 손실에 '], ['주가 급락', PINK]]], 1640, 80);
+  const stats = [['고점 대비', '−43%', PINK], ['시가총액', '약 6,432억 엔', DEEP], ['예상 배당', '134엔', DEEP]];
+  stats.forEach(([k, v, c], i) => {
+    const p = back(prog(t, 38.0 + i * 0.3, 0.3));
+    const x = 210 + i * 330;
+    o += card(x, 1300, 310, 170, `${txt(k, 0, -36, 40, { fill: '#5b7f8c', sw: 0, font: 'DH' })}${txt(v, 0, 30, v.length > 6 ? 44 : 64, { fill: c, sw: 0 })}`, p);
+  });
+  o += txt('주가·시총 2026.12.8 기준', 540, 1420, 34, { fill: '#8a6f7a', sw: 0, font: 'DH', op: clamp((t - 38.6) / 0.3) });
+  o += caption(t, 35.3, 40.95, [[['고점 대비 '], ['아직 −43%', PINK]]], 1600, 84);
   o += disclaimer(1);
   return o;
 }
 function sEnd(t) {
-  // 34 - 40
+  // 41 - 47
   let o = bg(DEEP, '#0c3a4d');
   o += bubbles(t, WATER, 14, 0.3);
-  o += emoji('🇰🇷', 540, 360, 170, { scale: back(prog(t, 34.1, 0.35)) });
-  o += txt('한국도 국산화 도전 중', 540, 560, 92, { scale: back(prog(t, 34.3, 0.35)), fill: '#fff', stroke: '#000' });
-  o += card(540, 760, 860, 170, `${txt('SK실트론 구미 · 국산 초순수 실증플랜트', 0, -28, 46, { fill: DEEP, sw: 0, font: 'DH' })}${txt('생산한 물을 실제 공정에 투입', 0, 38, 50, { fill: '#1d5fa8', sw: 0 })}`, back(prog(t, 34.7, 0.35)));
-  if (t > 35.9) {
-    const p = back(prog(t, 35.9, 0.35));
+  o += emoji('🇰🇷', 540, 360, 170, { scale: back(prog(t, 41.1, 0.35)) });
+  o += txt('한국도 국산화 도전 중', 540, 560, 92, { scale: back(prog(t, 41.3, 0.35)), fill: '#fff', stroke: '#000' });
+  o += card(540, 760, 860, 170, `${txt('SK실트론 구미 · 국산 초순수 실증플랜트', 0, -28, 46, { fill: DEEP, sw: 0, font: 'DH' })}${txt('생산한 물을 실제 공정에 투입', 0, 38, 50, { fill: '#1d5fa8', sw: 0 })}`, back(prog(t, 41.7, 0.35)));
+  if (t > 42.9) {
+    const p = back(prog(t, 42.9, 0.35));
     o += txt('투자는', 540, 1020, 110, { scale: p, fill: '#fff', stroke: '#000' });
     o += txt('신중하게!', 540, 1160, 140, { scale: p, fill: HI, stroke: '#000' });
   }
-  if (t > 37.0) {
-    const p = back(prog(t, 37.0, 0.35));
+  if (t > 44.0) {
+    const p = back(prog(t, 44.0, 0.35));
     o += txt('다음 편 궁금한 종목은?', 540, 1400, 80, { scale: p, fill: '#fff', stroke: '#000' });
     o += txt('댓글로 알려주세요 👇', 540, 1520, 72, { scale: p, fill: WATER, stroke: '#000' });
   }
@@ -294,7 +340,7 @@ function sEnd(t) {
 
 const SCENES = [
   [0, 4, sHook], [4, 10, sWhat], [10, 17, sPatent], [17, 22, sFab],
-  [22, 28, sKurita], [28, 34, sCrash], [34, 40.2, sEnd],
+  [22, 29, sKurita], [29, 35, sCost], [35, 41, sChart], [41, 47.2, sEnd],
 ];
 function render(t) {
   let out = '';
