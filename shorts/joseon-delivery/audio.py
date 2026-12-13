@@ -137,6 +137,22 @@ for i in range(22): add(tap(), 29.0 + i * 0.075, 0.35)
 add(whoosh(), 30.8, 0.4); add(pop(), 30.9, 0.4)
 for tt_ in [33.05, 33.5, 33.8, 34.1, 34.6]: add(pop(), tt_, 0.45)
 
+# ---- narration (voice/NN.wav, 44.1kHz mono) with music ducking ----
+import os
+VOICE = [('01', 0.25), ('02', 3.65), ('03', 6.35), ('04', 10.65), ('05', 12.65), ('06', 15.3),
+         ('07', 18.45), ('08', 22.15), ('09', 24.5), ('10', 28.4), ('11', 30.95), ('12', 33.3)]
+voice = np.zeros(N)
+for key, start in VOICE:
+    f = os.path.join('voice', key + '.wav')
+    if not os.path.exists(f): continue
+    with wave.open(f) as w:
+        v = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    i = int(start * SR); v = v[: N - i]
+    voice[i:i + len(v)] += v / max(1e-6, np.abs(v).max()) * 0.95
+if voice.any():
+    act = np.convolve((np.abs(voice) > 0.02).astype(float), np.ones(int(SR * 0.15)) / (SR * 0.15), 'same')
+    duck = 1 - 0.55 * np.clip(act * 3, 0, 1)
+    mix = mix * duck + voice * 1.1
 mix = np.tanh(mix * 0.9) * 0.85
 st = np.stack([mix, mix], 1)
 with wave.open('audio.wav', 'wb') as w:
